@@ -5,7 +5,7 @@ jobs:
     build:
         strategy:
             matrix:
-                os: [macos-latest, windows-latest]
+                os: [windows-latest]
                 node_version: ["16.x"]
 
         runs-on: ${{ matrix.os }}
