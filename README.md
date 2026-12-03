@@ -1,5 +1,13 @@
 # ueli
 
+> **Unofficial modified build** of [ueli v8.22.1](https://github.com/oliverschwendener/ueli) by [Oliver Schwendener](https://github.com/oliverschwendener).  
+> Original credit belongs to the ueli authors; this repo only contains the small changes below.
+
+## Changes in this fork
+
+- **Search ranking:** Added a small additive usage boost so frequently used items can overtake exact matches after ~2–3 executions (when execution logging is enabled).
+- **Windows portable autostart:** Uses `PORTABLE_EXECUTABLE_FILE` for the startup entry, so portable builds don’t register the temp extraction path.
+
 This is a keystroke launcher for Windows and macOS.
 
 ![example-image](assets/feature-app-search.png)

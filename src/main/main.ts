@@ -463,7 +463,7 @@ function updateAutoStartOptions(userConfig: UserConfigOptions) {
         app.setLoginItemSettings({
             args: [],
             openAtLogin: userConfig.generalOptions.autostart,
-            path: process.execPath,
+            path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath,
         });
     }
 }

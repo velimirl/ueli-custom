@@ -16,7 +16,11 @@ import { SearchEngineOptions } from "../common/config/search-engine-options";
 interface FuseResult {
     item: SearchResultItem;
     score: number;
+    usageCount: number;
 }
+
+const USAGE_BOOST_PER_EXECUTION = 0.004;
+const MAX_USAGE_BOOST = 0.1;
 
 export class SearchEngine {
     private readonly searchPlugins: SearchPlugin[];
@@ -215,18 +219,21 @@ export class SearchEngine {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const fuseResult = fuse.search(userInput) as any[];
 
-                    if (this.logExecution) {
-                        fuseResult.forEach((fuseResultItem: FuseResult) => {
-                            const favorite = this.favoriteManager
-                                .getAllFavorites()
-                                .find((f) => f.item.executionArgument === fuseResultItem.item.executionArgument);
-                            if (favorite && favorite.executionCount !== 0) {
-                                fuseResultItem.score /= favorite.executionCount * 3;
-                            }
-                        });
-                    }
+                    const favorites = this.logExecution ? this.favoriteManager.getAllFavorites() : [];
+                    const usageByExecutionArgument = new Map<string, number>();
+                    favorites.forEach((favorite) => {
+                        usageByExecutionArgument.set(favorite.item.executionArgument, favorite.executionCount);
+                    });
 
-                    const sorted = fuseResult.sort((a: FuseResult, b: FuseResult) => a.score - b.score);
+                    fuseResult.forEach((fuseResultItem: FuseResult) => {
+                        const usageCount = usageByExecutionArgument.get(fuseResultItem.item.executionArgument) ?? 0;
+                        fuseResultItem.usageCount = usageCount;
+                        fuseResultItem.score -= Math.min(MAX_USAGE_BOOST, usageCount * USAGE_BOOST_PER_EXECUTION);
+                    });
+
+                    const sorted = fuseResult.sort(
+                        (a: FuseResult, b: FuseResult) => a.score - b.score || b.usageCount - a.usageCount,
+                    );
                     const filtered = sorted.map((item: FuseResult): SearchResultItem => item.item);
                     let sliced = filtered.slice(0, this.config.maxSearchResults);
 
